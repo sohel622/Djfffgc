@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <title>FlashGrma</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #09090b;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    #app-frame {
+      width: 100vw;
+      height: 100vh;
+      border: none;
+      display: block;
+      background: #09090b;
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #09090b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 20;
+      transition: opacity 0.25s ease;
+    }
+
+    #splash.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #offline-box {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #09090b;
+      z-index: 30;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 14px;
+    }
+
+    #offline-box.show {
+      display: flex;
+    }
+
+    #offline-box p {
+      color: #d4d4d8;
+      font-size: 15px;
+      max-width: 320px;
+      line-height: 1.5;
+    }
+
+    #retry-btn {
+      background: #ffffff;
+      color: #09090b;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="spinner"></div>
+    <div style="font-size: 15px; letter-spacing: 0.4px;">FlashGrma চালু হচ্ছে...</div>
+  </div>
+
+  <div id="offline-box">
+    <h3>ইন্টারনেট সংযোগ নেই</h3>
+    <p>সাইটটি লোড করা যাচ্ছে না। ইন্টারনেট চালু করে আবার চেষ্টা করুন।</p>
+    <button id="retry-btn" type="button">আবার চেষ্টা করুন</button>
+  </div>
+
+  <iframe
+    id="app-frame"
+    src="https://flashgram-five.vercel.app/"
+    allow="camera; microphone; clipboard-read; clipboard-write; autoplay; fullscreen; geolocation"
+    allowfullscreen
+  ></iframe>
+
+  <script>
+    const TARGET_URL = "https://flashgram-five.vercel.app/";
+    const frame = document.getElementById("app-frame");
+    const splash = document.getElementById("splash");
+    const offlineBox = document.getElementById("offline-box");
+    const retryBtn = document.getElementById("retry-btn");
+
+    let loaded = false;
+
+    const loadTimer = setTimeout(() => {
+      if (!loaded) {
+        offlineBox.classList.add("show");
+        splash.classList.add("hidden");
+      }
+    }, 10000);
+
+    frame.addEventListener("load", () => {
+      loaded = true;
+      clearTimeout(loadTimer);
+      offlineBox.classList.remove("show");
+      splash.classList.add("hidden");
+    });
+
+    window.addEventListener("offline", () => {
+      if (!loaded) {
+        offlineBox.classList.add("show");
+        splash.classList.add("hidden");
+      }
+    });
+
+    retryBtn.addEventListener("click", () => {
+      offlineBox.classList.remove("show");
+      splash.classList.remove("hidden");
+      loaded = false;
+      frame.src = TARGET_URL + (TARGET_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
+    });
+  </script>
+</body>
+</html>
